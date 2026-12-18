@@ -1,0 +1,33 @@
+name: Build Ashiq Scanner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: unzip -o AshiqScanner-CloudBuild-Ready.zip -d project
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          find project -name gradlew
+          cd project/AshiqScanner
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ashiq-Scanner-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
